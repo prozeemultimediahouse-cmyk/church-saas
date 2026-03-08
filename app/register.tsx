@@ -1,140 +1,147 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "../supabaseClient";
-export default function RegisterScreen() {
-    const [churchName, setChurchName] = useState("")
-const [adminName, setAdminName] = useState("")
-const [email, setEmail] = useState("")
-const [phone, setPhone] = useState("")
-const [country, setCountry] = useState("")
-const [password, setPassword] = useState("")
-const handleRegister = async () => {
 
-const { data, error } = await supabase.auth.signUp({
-  email: email,
-  password: password
-})
+export default function Register() {
 
-if (error) {
-  alert(error.message)
-  return
-}
+  const [churchName, setChurchName] = useState("");
+  const [pastorName, setPastorName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-const userId = data?.user?.id
+  const handleRegister = async () => {
 
-await supabase.from('churches').insert([
-{
-  church_name: churchName,
-  country: country,
-  plan: "free"
-}
-])
+    if (!churchName || !pastorName || !phone || !email || !password) {
+      Alert.alert("Error", "Please fill all fields");
+      return;
+    }
 
-await supabase.from('users').insert([
-{
-  name: adminName,
-  email: email,
-  role: "admin"
-}
-])
+    if (password !== confirmPassword) {
+      Alert.alert("Error", "Passwords do not match");
+      return;
+    }
 
-alert("Church account created successfully!")
+    setLoading(true);
 
-}
+    const { error } = await supabase.auth.signUp({
+      email: email,
+      password: password
+    });
+
+    setLoading(false);
+
+    if (error) {
+      Alert.alert("Registration Error", error.message);
+    } else {
+      Alert.alert("Success", "Church account created successfully");
+    }
+  };
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      
-      <Text style={styles.title}>Register Your Church</Text>
+    <View style={styles.container}>
+
+      <Text style={styles.title}>Create Church Account</Text>
 
       <TextInput
-placeholder="Church Name"
-style={styles.input}
-value={churchName}
-onChangeText={setChurchName}
-/>
-
-      <TextInput
-        placeholder="Admin Name"
+        placeholder="Church Name"
+        value={churchName}
+        onChangeText={setChurchName}
         style={styles.input}
-        value={adminName}
-onChangeText={setAdminName}
       />
 
       <TextInput
-        placeholder="Email Address"
+        placeholder="Pastor Name"
+        value={pastorName}
+        onChangeText={setPastorName}
         style={styles.input}
-        value={email}
-onChangeText={setEmail}
       />
 
       <TextInput
         placeholder="Phone Number"
-        style={styles.input}
         value={phone}
-onChangeText={setPhone}
+        onChangeText={setPhone}
+        style={styles.input}
       />
 
       <TextInput
-        placeholder="Country"
+        placeholder="Email"
+        value={email}
+        onChangeText={setEmail}
         style={styles.input}
-        value={country}
-onChangeText={setCountry}
+        autoCapitalize="none"
       />
 
       <TextInput
         placeholder="Password"
-        secureTextEntry
-        style={styles.input}
         value={password}
-onChangeText={setPassword}
+        onChangeText={setPassword}
+        style={styles.input}
+        secureTextEntry
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleRegister}>
-        <Text style={styles.buttonText}>Create Church Account</Text>
+      <TextInput
+        placeholder="Confirm Password"
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        style={styles.input}
+        secureTextEntry
+      />
+
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleRegister}
+        disabled={loading}
+      >
+        <Text style={styles.buttonText}>
+          {loading ? "Creating..." : "REGISTER"}
+        </Text>
       </TouchableOpacity>
 
       <Text style={styles.planText}>
-        Free Plan Activated Automatically
+        Create an account for your church management system
       </Text>
 
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 1,
+    flex: 1,
     justifyContent: "center",
-    padding: 25,
+    padding: 20,
     backgroundColor: "#fff",
   },
 
   title: {
     fontSize: 26,
     fontWeight: "bold",
-    marginBottom: 25,
     textAlign: "center",
+    marginBottom: 30,
   },
 
   input: {
     borderWidth: 1,
-    borderColor: "#ddd",
-    padding: 14,
-    borderRadius: 8,
+    borderColor: "#ccc",
+    padding: 12,
     marginBottom: 15,
+    borderRadius: 8,
   },
 
   button: {
-    backgroundColor: "#007bff",
+    backgroundColor: "#2e86de",
     padding: 15,
     borderRadius: 8,
     alignItems: "center",
-    marginTop: 10,
   },
 
   buttonText: {
     color: "#fff",
     fontWeight: "bold",
+    fontSize: 16,
   },
 
   planText: {
